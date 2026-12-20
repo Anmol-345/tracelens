@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   LayoutDashboard,
@@ -41,7 +42,7 @@ export function AppShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const resolvedActive = activeNav;
 
-  const navItems = [
+  const workspaceNavItems = [
     {
       id: "dashboard",
       label: "Dashboard",
@@ -60,6 +61,9 @@ export function AppShell({
       href: "/history",
       icon: History,
     },
+  ] as const;
+
+  const utilityNavItems = [
     {
       id: "reference",
       label: "Error Reference",
@@ -74,113 +78,165 @@ export function AppShell({
     },
   ] as const;
 
+  const renderNavLink = (item: {
+    id: AppShellProps["activeNav"];
+    label: string;
+    href: string;
+    icon: typeof LayoutDashboard;
+  }) => {
+    const Icon = item.icon;
+    const isActive = resolvedActive === item.id;
+    return (
+      <Link
+        key={item.id}
+        href={item.href}
+        onClick={() => setSidebarOpen(false)}
+        aria-current={isActive ? "page" : undefined}
+        className={`group relative flex items-center gap-gutter-md px-gutter-md py-2 rounded transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+          isActive
+            ? "bg-primary-container/75 text-on-primary-container border border-primary/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            : "text-on-surface-secondary hover:text-on-surface hover:bg-surface-card/90 border border-transparent"
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={`w-0.5 h-4 rounded-full transition-opacity duration-state-change ${
+            isActive ? "bg-primary opacity-100" : "bg-primary opacity-0 group-hover:opacity-40"
+          }`}
+        />
+        <Icon
+          className={`w-4 h-4 shrink-0 transition-colors duration-state-change ${
+            isActive
+              ? "text-primary"
+              : "text-on-surface-muted group-hover:text-on-surface-secondary"
+          }`}
+          aria-hidden="true"
+        />
+        <span className="font-label text-label-lg truncate">{item.label}</span>
+      </Link>
+    );
+  };
+
   return (
     <div className="min-h-screen flex bg-surface text-on-surface">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-surface/80 z-40 md:hidden"
+          className="fixed inset-0 bg-surface/75 backdrop-blur-xs z-40 md:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Fixed Left Sidebar (240px) */}
+      {/* Sleek Left Sidebar (256px) */}
       <aside
         aria-label="Sidebar"
-        className={`fixed inset-y-0 left-0 z-50 w-60 shrink-0 bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-surface-enter ease-surface-enter md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 bg-surface-sidebar border-r border-outline flex flex-col justify-between transition-transform duration-surface-enter ease-surface-enter md:sticky md:top-0 md:h-screen md:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex flex-col gap-gutter-xl p-gutter-lg">
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-gutter-lg p-gutter-lg">
           {/* Brand Header */}
-          <div className="flex items-center justify-between px-gutter-sm pt-gutter-xs">
+          <div className="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline/80">
             <Link
               href="/"
               onClick={() => setSidebarOpen(false)}
-              className="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+              className="flex items-center gap-gutter-md min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
             >
-              <span className="w-7 h-7 rounded-sm bg-primary-container border border-outline flex items-center justify-center text-primary">
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m21 21-4.3-4.3" />
-                  <path d="M11 8v6" />
-                  <path d="M8 11h6" />
-                </svg>
+              <span className="w-9 h-9 rounded-md bg-surface-card border border-outline group-hover:border-primary/40 transition-colors duration-state-change flex items-center justify-center overflow-hidden shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                <Image
+                  src="/tracelens-logo.png"
+                  alt="TraceLens logo"
+                  width={36}
+                  height={36}
+                  priority
+                  className="w-full h-full object-contain scale-150"
+                />
               </span>
-              <span className="font-headline text-headline-sm text-on-surface">
-                TraceLens
+              <span className="flex flex-col min-w-0">
+                <span className="font-headline text-headline-sm text-on-surface tracking-tight leading-tight">
+                  TraceLens
+                </span>
+                <span className="font-mono text-[11px] text-on-surface-muted leading-tight">
+                  Soroban Debugger
+                </span>
               </span>
             </Link>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close navigation"
-              className="md:hidden p-1 rounded-sm text-on-surface-secondary hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="md:hidden p-1.5 rounded-sm bg-surface-card border border-outline text-on-surface-secondary hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Primary Navigation */}
-          <nav aria-label="Primary navigation" className="flex flex-col gap-gutter-xs">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = resolvedActive === item.id;
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isActive
-                      ? "bg-primary-container text-on-primary-container border border-outline"
-                      : "text-on-surface-secondary hover:text-on-surface hover:bg-surface-card border border-transparent"
-                  }`}
-                >
-                  <Icon
-                    className={`w-4 h-4 shrink-0 ${isActive ? "text-primary" : ""}`}
-                    aria-hidden="true"
-                  />
-                  <span className="font-label text-label-lg">{item.label}</span>
-                </Link>
-              );
-            })}
+          <nav
+            aria-label="Primary navigation"
+            className="flex flex-col gap-gutter-lg"
+          >
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="px-gutter-sm font-label text-[11px] uppercase tracking-wider text-on-surface-muted">
+                Workspace
+              </span>
+              <div className="flex flex-col gap-1">
+                {workspaceNavItems.map(renderNavLink)}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="px-gutter-sm font-label text-[11px] uppercase tracking-wider text-on-surface-muted">
+                Developer Tools
+              </span>
+              <div className="flex flex-col gap-1">
+                {utilityNavItems.map(renderNavLink)}
+              </div>
+            </div>
           </nav>
         </div>
 
         {/* Sidebar Bottom */}
-        <div className="flex flex-col gap-gutter-md p-gutter-lg border-t border-outline">
+        <div className="flex flex-col gap-gutter-md p-gutter-lg border-t border-outline/80 bg-surface-sidebar">
           <Link
             href="/settings"
             onClick={() => setSidebarOpen(false)}
             aria-current={resolvedActive === "settings" ? "page" : undefined}
-            className={`flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            className={`group relative flex items-center gap-gutter-md px-gutter-md py-2 rounded transition-all duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               resolvedActive === "settings"
-                ? "bg-primary-container text-on-primary-container border border-outline"
-                : "text-on-surface-secondary hover:text-on-surface hover:bg-surface-card border border-transparent"
+                ? "bg-primary-container/75 text-on-primary-container border border-primary/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+                : "text-on-surface-secondary hover:text-on-surface hover:bg-surface-card/90 border border-transparent"
             }`}
           >
+            <span
+              aria-hidden="true"
+              className={`w-0.5 h-4 rounded-full transition-opacity duration-state-change ${
+                resolvedActive === "settings"
+                  ? "bg-primary opacity-100"
+                  : "bg-primary opacity-0 group-hover:opacity-40"
+              }`}
+            />
             <Settings
-              className={`w-4 h-4 shrink-0 ${resolvedActive === "settings" ? "text-primary" : ""}`}
+              className={`w-4 h-4 shrink-0 transition-colors duration-state-change ${
+                resolvedActive === "settings"
+                  ? "text-primary"
+                  : "text-on-surface-muted group-hover:text-on-surface-secondary"
+              }`}
               aria-hidden="true"
             />
             <span className="font-label text-label-lg">Settings</span>
           </Link>
-          <div className="px-gutter-md flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-on-surface-secondary">
-              Stellar Soroban RPC
-            </span>
+
+          <div className="bg-surface-card/70 border border-outline rounded-md px-gutter-md py-gutter-sm flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <span
+                className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-label text-label-sm text-on-surface">
+                Stellar Soroban RPC
+              </span>
+            </div>
             <span className="font-mono text-mono-xs text-on-surface-muted">
               Read-only · Session-only
             </span>

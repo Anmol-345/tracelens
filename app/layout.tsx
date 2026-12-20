@@ -12,15 +12,28 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000");
+function resolveSiteUrl(): string {
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+    process.env.RAILWAY_PUBLIC_DOMAIN,
+    process.env.RENDER_EXTERNAL_URL,
+    process.env.URL,
+  ];
+  for (const raw of candidates) {
+    const trimmed = raw?.trim();
+    if (!trimmed) continue;
+    return trimmed.startsWith("http://") || trimmed.startsWith("https://")
+      ? trimmed
+      : `https://${trimmed}`;
+  }
+  return "http://localhost:3000";
+}
 
+const siteUrl = resolveSiteUrl();
 const FAVICON_VERSION = "2";
+const OG_IMAGE_PATH = "/opengraph.png?v=2";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -46,15 +59,20 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
+    url: "/",
+    siteName: "TraceLens",
     title: "TraceLens — Soroban Transaction Inspector",
     description:
       "Inspect, decode, and debug Soroban transactions on Stellar Mainnet and Testnet.",
     type: "website",
     images: [
       {
-        url: "/opengraph.png",
-        width: 1254,
-        height: 1254,
+        url: OG_IMAGE_PATH,
+        ...(siteUrl.startsWith("https://")
+          ? { secureUrl: `${siteUrl.replace(/\/$/, "")}${OG_IMAGE_PATH}` }
+          : {}),
+        width: 1200,
+        height: 630,
         alt: "TraceLens — Inspect. Decode. Understand.",
         type: "image/png",
       },
@@ -65,7 +83,7 @@ export const metadata: Metadata = {
     title: "TraceLens — Soroban Transaction Inspector",
     description:
       "Inspect, decode, and debug Soroban transactions on Stellar Mainnet and Testnet.",
-    images: ["/opengraph.png"],
+    images: [OG_IMAGE_PATH],
   },
 };
 

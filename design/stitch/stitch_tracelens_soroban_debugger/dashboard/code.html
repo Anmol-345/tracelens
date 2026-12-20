@@ -1,0 +1,443 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TraceLens</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#8B5CF6',
+        'on-primary': '#09090B',
+        'primary-container': '#231942',
+        'on-primary-container': '#DDD6FE',
+        'surface': '#09090B',
+        'on-surface': '#FAFAFA',
+        'surface-sidebar': '#0D0D10',
+        'surface-card': '#141419',
+        'surface-elevated': '#1A1A21',
+        'on-surface-secondary': '#A1A1AA',
+        'on-surface-muted': '#71717A',
+        'outline': '#27272A',
+        'success': '#22C55E',
+        'on-success': '#09090B',
+        'success-container': '#0F291A',
+        'on-success-container': '#4ADE80',
+        'error': '#EF4444',
+        'on-error': '#09090B',
+        'error-container': '#2D1215',
+        'on-error-container': '#FCA5A5',
+        'warning': '#F59E0B',
+        'on-warning': '#09090B',
+        'warning-container': '#2B1E0B',
+        'on-warning-container': '#FCD34D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-xs': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 bg-surface z-40 opacity-80 md:hidden" hidden></div>
+
+    <!-- Fixed Left Sidebar (240px) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-60 shrink-0 bg-surface-sidebar border-r border-outline flex flex-col justify-between -translate-x-full md:translate-x-0 md:static transition-transform duration-surface-enter ease-surface-enter min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl p-gutter-lg">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-gutter-sm pt-gutter-xs">
+          <a href="Dashboard.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+            <span class="w-7 h-7 rounded-sm bg-primary-container border border-outline flex items-center justify-center text-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+                <path d="M11 8v6"></path>
+                <path d="M8 11h6"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">TraceLens</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="md:hidden p-1 rounded-sm text-on-surface-secondary hover:text-on-surface">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="Dashboard.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container border border-outline transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-primary shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../transaction-overview/TransactionOverview.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-secondary hover:text-on-surface hover:bg-surface-card transition-colors duration-state-change">
+            <i data-lucide="scan-search" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Transaction Inspector</span>
+          </a>
+          <a href="#recent-analyses" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-secondary hover:text-on-surface hover:bg-surface-card transition-colors duration-state-change">
+            <i data-lucide="history" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Recent Analyses</span>
+          </a>
+          <a href="../error-reference/ErrorReference.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-secondary hover:text-on-surface hover:bg-surface-card transition-colors duration-state-change">
+            <i data-lucide="book-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Error Reference</span>
+          </a>
+          <a href="../xdr-explorer/XdrExplorer.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-secondary hover:text-on-surface hover:bg-surface-card transition-colors duration-state-change">
+            <i data-lucide="binary" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">XDR Explorer</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom -->
+      <div class="flex flex-col gap-gutter-md p-gutter-lg border-t border-outline">
+        <a href="../settings/Settings.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-on-surface-secondary hover:text-on-surface hover:bg-surface-card transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+        </a>
+        <div class="px-gutter-md flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-secondary">Stellar Soroban RPC</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-secondary">Read-only · v0.9.4</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Header -->
+      <header class="h-14 border-b border-outline bg-surface px-gutter-xl flex items-center justify-between gap-gutter-lg shrink-0">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="md:hidden p-1.5 rounded-sm bg-surface-card border border-outline text-on-surface-secondary hover:text-on-surface">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Dashboard</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <span data-component-id="badge-network" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-sm bg-warning-container text-on-warning-container border border-outline">
+            <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+            <span id="header-network-label" data-design-text-token="label-sm" class="font-label text-label-sm">Testnet</span>
+          </span>
+          <a href="../error-reference/ErrorReference.html" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="help-circle" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Docs</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-gutter-xl max-w-5xl w-full mx-auto flex flex-col gap-section">
+        <!-- Page Title -->
+        <section class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Transaction Inspector</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-secondary">Understand what happened inside your Soroban transactions.</p>
+        </section>
+
+        <!-- Primary Search Panel -->
+        <section aria-labelledby="search-panel-label" class="bg-surface-card border border-outline rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <label id="search-panel-label" for="tx-hash-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Transaction hash</label>
+              <!-- Network Selector -->
+              <div role="radiogroup" aria-label="Stellar network" class="inline-flex items-center gap-gutter-xs p-1 rounded bg-surface border border-outline">
+                <button type="button" data-network="Mainnet" aria-checked="false" role="radio" class="network-btn px-gutter-md py-1 rounded-sm font-label text-label-md text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change">
+                  Mainnet
+                </button>
+                <button type="button" data-network="Testnet" aria-checked="true" role="radio" class="network-btn px-gutter-md py-1 rounded-sm font-label text-label-md bg-surface-elevated text-on-surface border border-outline transition-colors duration-state-change">
+                  Testnet
+                </button>
+              </div>
+            </div>
+
+            <form id="analyze-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
+              <div class="flex-1 relative">
+                <input id="tx-hash-input" type="text" spellcheck="false" autocomplete="off" placeholder="Paste a Stellar transaction hash..." class="w-full px-gutter-md py-2.5 rounded bg-surface border border-outline font-mono text-mono-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              </div>
+              <button id="analyze-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-2.5 rounded bg-primary text-on-primary font-label hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-opacity duration-state-change shrink-0">
+                <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+                <span id="analyze-btn-label" data-design-text-token="label-lg" class="font-label text-label-lg">Analyze transaction</span>
+              </button>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-xs">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary">
+                Reads public Stellar RPC data (<span class="font-mono text-mono-xs">getTransaction</span>). No wallet connection or signing required.
+              </p>
+              <button id="fill-sample-btn" type="button" class="font-mono text-mono-xs text-on-primary-container hover:underline focus-visible:outline-none">
+                Load sample failed tx
+              </button>
+            </div>
+
+            <!-- Inline Validation Error -->
+            <p id="hash-error-msg" role="alert" class="font-body text-body-sm text-on-error-container bg-error-container border border-outline rounded-sm px-gutter-md py-gutter-sm" hidden>
+              Enter a valid 64-character hexadecimal Stellar transaction hash.
+            </p>
+
+            <!-- Ready Result Link (revealed after simulated RPC fetch) -->
+            <div id="analyze-ready-banner" class="flex items-center justify-between gap-gutter-md bg-surface border border-outline rounded-sm px-gutter-md py-gutter-sm" hidden>
+              <span class="font-body text-body-sm text-on-surface-secondary">Transaction fetched from Stellar RPC.</span>
+              <a href="../transaction-overview/TransactionOverview.html" class="font-label text-label-md text-on-primary-container hover:underline">Open analysis →</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Analyses -->
+        <section id="recent-analyses" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Recent analyses</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-secondary px-gutter-sm py-0.5 rounded-sm bg-surface-card border border-outline">Illustrative examples</span>
+            </div>
+            <button id="toggle-empty-history-btn" type="button" class="font-label text-label-md text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change">
+              Preview empty state
+            </button>
+          </div>
+
+          <!-- Populated Table -->
+          <div id="recent-table-wrap" class="bg-surface-card border border-outline rounded-md overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-outline bg-surface-sidebar">
+                    <th class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Transaction hash</th>
+                    <th class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Network</th>
+                    <th class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Status</th>
+                    <th class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Ledger</th>
+                    <th class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Time</th>
+                    <th class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  <tr class="hover:bg-surface-elevated transition-colors duration-state-change">
+                    <td class="py-gutter-md px-gutter-lg font-mono text-mono-sm text-on-surface">8f4a9c31b2...7e1921e7b0</td>
+                    <td class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Testnet</td>
+                    <td class="py-gutter-md px-gutter-lg">
+                      <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-sm bg-error-container text-on-error-container border border-outline">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">FAILED</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-md px-gutter-lg font-mono text-mono-sm text-on-surface tabular-nums">1,402,911</td>
+                    <td class="py-gutter-md px-gutter-lg font-body text-body-sm text-on-surface-secondary tabular-nums">2m ago</td>
+                    <td class="py-gutter-md px-gutter-lg text-right">
+                      <a href="../transaction-overview/TransactionOverview.html" aria-label="Open transaction 8f4a9c31b2" class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface-elevated border border-outline text-on-surface-secondary hover:text-on-surface">
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-elevated transition-colors duration-state-change">
+                    <td class="py-gutter-md px-gutter-lg font-mono text-mono-sm text-on-surface">3c91e04d7a...0a458b92c1</td>
+                    <td class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Mainnet</td>
+                    <td class="py-gutter-md px-gutter-lg">
+                      <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-sm bg-success-container text-on-success-container border border-outline">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">SUCCESS</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-md px-gutter-lg font-mono text-mono-sm text-on-surface tabular-nums">54,892,104</td>
+                    <td class="py-gutter-md px-gutter-lg font-body text-body-sm text-on-surface-secondary tabular-nums">18m ago</td>
+                    <td class="py-gutter-md px-gutter-lg text-right">
+                      <a href="../transaction-overview/TransactionOverview.html" aria-label="Open transaction 3c91e04d7a" class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface-elevated border border-outline text-on-surface-secondary hover:text-on-surface">
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                      </a>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-elevated transition-colors duration-state-change">
+                    <td class="py-gutter-md px-gutter-lg font-mono text-mono-sm text-on-surface">e17b54a809...6d32f109aa</td>
+                    <td class="py-gutter-md px-gutter-lg font-label text-label-md text-on-surface-secondary">Testnet</td>
+                    <td class="py-gutter-md px-gutter-lg">
+                      <span class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-sm bg-error-container text-on-error-container border border-outline">
+                        <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                        <span class="font-label text-label-sm">FAILED</span>
+                      </span>
+                    </td>
+                    <td class="py-gutter-md px-gutter-lg font-mono text-mono-sm text-on-surface tabular-nums">1,401,540</td>
+                    <td class="py-gutter-md px-gutter-lg font-body text-body-sm text-on-surface-secondary tabular-nums">1h ago</td>
+                    <td class="py-gutter-md px-gutter-lg text-right">
+                      <a href="../transaction-overview/TransactionOverview.html" aria-label="Open transaction e17b54a809" class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface-elevated border border-outline text-on-surface-secondary hover:text-on-surface">
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty History State -->
+          <div id="recent-empty-wrap" class="bg-surface-card border border-outline rounded-md p-gutter-xl flex flex-col items-center text-center gap-gutter-sm" hidden>
+            <span class="w-9 h-9 rounded bg-surface-elevated border border-outline flex items-center justify-center text-on-surface-secondary">
+              <i data-lucide="history" class="w-4 h-4"></i>
+            </span>
+            <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">No recent analyses in this session</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary max-w-md">
+              Paste a Soroban transaction hash above to inspect its execution status, decoded XDR, and diagnostic events.
+            </p>
+          </div>
+        </section>
+
+        <!-- Compact First-Time-Use Section -->
+        <section class="bg-surface-card border border-outline rounded-md p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+          <div class="flex items-start gap-gutter-md">
+            <span class="w-8 h-8 rounded-sm bg-primary-container border border-outline flex items-center justify-center text-primary shrink-0 mt-0.5">
+              <i data-lucide="terminal" class="w-4 h-4" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">New to Soroban debugging?</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-secondary max-w-2xl text-pretty">
+                TraceLens retrieves public Stellar RPC transaction data, decodes envelope and result XDR, extracts available diagnostic and contract events, and maps host error codes to concrete debugging steps.
+              </p>
+            </div>
+          </div>
+          <a href="../error-reference/ErrorReference.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-elevated border border-outline text-on-surface hover:border-primary transition-colors duration-state-change shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Browse Error Reference</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-on-surface-secondary" aria-hidden="true"></i>
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const openBtn = document.getElementById('open-sidebar-btn');
+      const closeBtn = document.getElementById('close-sidebar-btn');
+
+      const toggleDrawer = (open) => {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.hidden = !open;
+      };
+      if (openBtn) openBtn.addEventListener('click', () => toggleDrawer(true));
+      if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+      if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+
+      // Network toggle
+      const networkBtns = document.querySelectorAll('.network-btn');
+      const headerNetLabel = document.getElementById('header-network-label');
+      networkBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const net = btn.dataset.network;
+          networkBtns.forEach((b) => {
+            const active = b.dataset.network === net;
+            b.setAttribute('aria-checked', active ? 'true' : 'false');
+            b.className = active
+              ? 'network-btn px-gutter-md py-1 rounded-sm font-label text-label-md bg-surface-elevated text-on-surface border border-outline transition-colors duration-state-change'
+              : 'network-btn px-gutter-md py-1 rounded-sm font-label text-label-md text-on-surface-secondary hover:text-on-surface transition-colors duration-state-change';
+          });
+          if (headerNetLabel) headerNetLabel.textContent = net;
+        });
+      });
+
+      // Sample hash fill
+      const fillBtn = document.getElementById('fill-sample-btn');
+      const hashInput = document.getElementById('tx-hash-input');
+      const errorMsg = document.getElementById('hash-error-msg');
+      if (fillBtn && hashInput) {
+        fillBtn.addEventListener('click', () => {
+          hashInput.value = '8f4a9c31b2d40e881a5c7f902b6d44e119a8c3f705b2d19e4a7c8b027e1921e7';
+          if (errorMsg) errorMsg.hidden = true;
+        });
+      }
+
+      // Analyze form submit
+      const form = document.getElementById('analyze-form');
+      const analyzeBtn = document.getElementById('analyze-btn');
+      const analyzeLabel = document.getElementById('analyze-btn-label');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = (hashInput?.value || '').trim();
+          if (val.length > 0 && !/^[0-9a-fA-F]{64}$/.test(val)) {
+            if (errorMsg) errorMsg.hidden = false;
+            return;
+          }
+          if (errorMsg) errorMsg.hidden = true;
+          if (analyzeBtn && analyzeLabel) {
+            analyzeBtn.disabled = true;
+            analyzeLabel.textContent = 'Fetching RPC...';
+            setTimeout(() => {
+              analyzeBtn.disabled = false;
+              analyzeLabel.textContent = 'Analyze transaction';
+              const readyBanner = document.getElementById('analyze-ready-banner');
+              if (readyBanner) readyBanner.hidden = false;
+            }, 350);
+          }
+        });
+      }
+
+      // Empty history toggle
+      const emptyToggle = document.getElementById('toggle-empty-history-btn');
+      const tableWrap = document.getElementById('recent-table-wrap');
+      const emptyWrap = document.getElementById('recent-empty-wrap');
+      if (emptyToggle && tableWrap && emptyWrap) {
+        emptyToggle.addEventListener('click', () => {
+          const showingEmpty = !emptyWrap.hidden;
+          emptyWrap.hidden = showingEmpty;
+          tableWrap.hidden = !showingEmpty;
+          emptyToggle.textContent = showingEmpty ? 'Preview empty state' : 'Show sample rows';
+        });
+      }
+    });
+  </script>
+
+
+</body></html>

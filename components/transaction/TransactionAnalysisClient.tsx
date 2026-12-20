@@ -284,7 +284,7 @@ export function TransactionAnalysisClient({
                 <span>Retry RPC lookup</span>
               </button>
               <Link
-                href="/"
+                href="/transactions"
                 className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-elevated border border-outline font-label text-label-md text-on-surface hover:border-primary"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -328,7 +328,7 @@ export function TransactionAnalysisClient({
 
               <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
                 <Link
-                  href="/"
+                  href="/transactions"
                   className="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-card border border-outline text-on-surface hover:bg-surface-elevated transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <ArrowLeft

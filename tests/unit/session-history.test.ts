@@ -126,4 +126,43 @@ describe("session history storage", () => {
     expect(serialized).not.toContain("BBBB_SECRET_RAW_RESULT");
     expect(serialized).not.toContain("responseJson");
   });
+
+  it("enforces max capacity of 20 after 22 additions and moves deduplicated older entry to top", () => {
+    const storage = createMemoryStorage();
+    for (let i = 0; i < 22; i++) {
+      const hex = i.toString(16).padStart(2, "0");
+      addSessionHistoryEntry(
+        {
+          network: i % 2 === 0 ? "mainnet" : "testnet",
+          hash: hex.repeat(32),
+          inspectedAt: `2026-01-01T00:00:${String(i).padStart(2, "0")}.000Z`,
+          status: "SUCCESS",
+          label: `entry-${i}`,
+        },
+        storage
+      );
+    }
+
+    const beforeDedupe = readSessionHistory(storage);
+    expect(beforeDedupe).toHaveLength(MAX_HISTORY_ENTRIES);
+    // Entry 0 and 1 were evicted; oldest remaining is index 2
+    const oldestRemaining = beforeDedupe[MAX_HISTORY_ENTRIES - 1];
+    expect(oldestRemaining.label).toBe("entry-2");
+
+    // Re-inspecting oldestRemaining moves it to index 0 without exceeding 20
+    const afterDedupe = addSessionHistoryEntry(
+      {
+        network: oldestRemaining.network,
+        hash: oldestRemaining.hash,
+        inspectedAt: "2026-01-01T01:00:00.000Z",
+        status: "FAILED",
+        label: "entry-2-reinspected",
+      },
+      storage
+    );
+
+    expect(afterDedupe).toHaveLength(MAX_HISTORY_ENTRIES);
+    expect(afterDedupe[0].hash).toBe(oldestRemaining.hash);
+    expect(afterDedupe[0].label).toBe("entry-2-reinspected");
+  });
 });

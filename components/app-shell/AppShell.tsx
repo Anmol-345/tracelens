@@ -57,7 +57,7 @@ export function AppShell({
     {
       id: "history",
       label: "Recent Analyses",
-      href: "/#recent-analyses",
+      href: "/history",
       icon: History,
     },
     {

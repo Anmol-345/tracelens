@@ -44,8 +44,9 @@ All four required real transactions (plus absent-diagnostics & `NOT_FOUND` edge 
 
 | Screen / Workflow | Route | Result | Verified Details |
 |---|---|---|---|
-| Dashboard & Validation | `/` | **PASS** | Dark zinc/obsidian theme, no wallet connect/theme toggle, empty session state, inline alerts on empty & strkey input, `scrollWidth <= innerWidth` |
-| Transaction Inspector Landing | `/transactions` | **PASS** | Accessible via sidebar, search form rendered |
+| Dashboard Overview | `/` | **PASS** | Welcome header (`TraceLens Overview`), quick transaction inspection input, allowlisted Mainnet/Testnet availability indicators, session inspection status summary, latest 5 preview (`PREVIEW_LIMIT = 5`) with `View all (6)` link to `/history`, empty state CTA (`Go to Transaction Inspector`), no example-hash panel, `aria-current="page"` active nav |
+| Transaction Inspector Workspace | `/transactions` | **PASS** | Focused inspection workspace (`Transaction Inspector`), prominent hash input, Mainnet/Testnet selector, verified example hash fillers (`Fill hash & network`), inline alerts on empty & strkey input, no duplicated overview/recent activity feed, `aria-current="page"` active nav |
+| Recent Analyses | `/history` | **PASS** | Dedicated `sessionStorage`-backed history (`Session-only · N / 20`), truncated hashes + compact `CopyButton` verified against clipboard, `NetworkBadge`, `StatusBadge`, UTC timestamps, `Open analysis`, `Clear history`, deduplication on re-inspection moving entry to top, 20-entry cap enforcement, malformed JSON resilience, reload persistence, empty state CTA (`Open Transaction Inspector`) |
 | Mainnet & Testnet Analysis Overview | `/transactions/[network]/[hash]` | **PASS** | Correct status badges, ledgers, fees, contract/function decoding, copy debug report feedback (`Report copied`) |
 | Execution Trace / Diagnostics | `/transactions/[network]/[hash]` (`Execution Trace` tab) | **PASS** | Chronological events rendered (`46`, `26`, etc.), `Errors / warnings` filter, expanded payload & raw XDR, honest absent state when missing |
 | Raw Data / Raw XDR | `/transactions/[network]/[hash]` (`Raw Data` tab) | **PASS** | `RPC Response` JSON and `Result XDR` raw base64 XDR preserved |
@@ -53,7 +54,6 @@ All four required real transactions (plus absent-diagnostics & `NOT_FOUND` edge 
 | Error Reference | `/error-reference` | **PASS** | Search (`ExistingValue`), master-detail selection (`Error(Auth, ExistingValue)`), no horizontal overflow |
 | XDR Explorer | `/xdr-explorer` | **PASS** | Malformed XDR displays `role="alert"`; valid `ScVal` (`hello_soroban`) decodes to JSON |
 | Settings | `/settings` | **PASS** | Allowlisted Mainnet & Testnet URLs, `AI-powered insights` `Coming soon`, zero `AI_API_KEY`/provider config controls |
-| Session History | `/` | **PASS** | Persists 6 inspected entries across `page.reload()`, reopens entry via click, and `Clear history` restores empty state |
 
 ---
 
@@ -61,10 +61,10 @@ All four required real transactions (plus absent-diagnostics & `NOT_FOUND` edge 
 
 | Check | Route(s) | Result | Verified Details |
 |---|---|---|---|
-| Mobile Dashboard & Drawer | `/` | **PASS** | Hamburger opens/closes sidebar drawer cleanly, radio network selection & hash submission work, `scrollWidth <= innerWidth` |
-| Mobile Mainnet `SUCCESS` | `/transactions/mainnet/68812833...` | **PASS** | Stacked summary/metadata cards, wrapped 64-char hash, `scrollWidth <= innerWidth` |
-| Mobile Testnet `FAILED` (Overview, Trace, Raw, Guidance) | `/transactions/testnet/19d1e95f...` | **PASS** | Clean truncated mobile breadcrumb (fixed defect), readable diagnostic trace, horizontal scroll contained inside Raw Data panel, `AI-powered insights` `Coming soon` card cleanly stacked, `scrollWidth <= innerWidth` |
-| Mobile Settings & History | `/settings` | **PASS** | Opened via mobile drawer, shows `2 recent analyses stored`, no horizontal overflow (`scrollWidth <= innerWidth`) |
+| Mobile Dashboard & Drawer | `/`, `/transactions`, `/history` | **PASS** | Hamburger opens/closes slide-over sidebar drawer cleanly (`translate-x-0` / `-translate-x-full`) with active `aria-current="page"` highlighting across separated routes, `scrollWidth <= innerWidth` |
+| Mobile Mainnet `SUCCESS` | `/transactions` -> `/transactions/mainnet/68812833...` | **PASS** | Network radio selection & hash submission from `/transactions`, stacked summary/metadata cards, wrapped 64-char hash, `scrollWidth <= innerWidth` |
+| Mobile Testnet `FAILED` (Overview, Trace, Raw, Guidance) | `/transactions/testnet/19d1e95f...` | **PASS** | Clean truncated mobile breadcrumb, readable diagnostic trace, horizontal scroll contained inside Raw Data panel, `AI-powered insights` `Coming soon` card cleanly stacked, `scrollWidth <= innerWidth` |
+| Mobile Settings & History | `/history`, `/settings` | **PASS** | Both routes opened via mobile drawer; `/history` shows `Session-only · 2 / 20`, `/settings` shows `2 recent analyses stored`, no horizontal overflow (`scrollWidth <= innerWidth`) |
 
 ---
 
@@ -78,7 +78,7 @@ Captured via Playwright `console`, `pageerror`, `requestfailed`, and `response` 
 | Expected Console Errors | `1` (`Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)`) | `0` | Expected Chromium log from intentional malformed XDR test on `/api/xdr/decode` |
 | Console Warnings / React Hydration Warnings | `0` | `0` | **PASS** |
 | Uncaught Page Errors (`pageerror`) | `0` | `0` | **PASS** |
-| Failed Network Requests (`requestfailed`) | `0` | `0` | **PASS** |
+| Unexpected Failed Network Requests (`requestfailed`) | `0` | `0` | `4` aborted background Next.js `?_rsc=` `<Link>` prefetches during rapid page reload/navigation (`net::ERR_ABORTED`), zero real request failures |
 | Unexpected HTTP `>= 400` Responses | `0` (1 expected `422` from `/api/xdr/decode` malformed XDR test) | `0` | **PASS** |
 
 ---
@@ -124,15 +124,15 @@ All 9 required screenshots were captured after page content loaded and saved und
 
 ## 10. Final Verification Commands
 
-All commands passed after the final source edit (`AppShell.tsx`):
+All commands passed after the final edits:
 
 | Command | Result | Details |
 |---|---|---|
 | `npm run typecheck` (`tsc --noEmit`) | **PASS** (`0`) | 0 TypeScript errors |
 | `npm run lint` (`eslint`) | **PASS** (`0`) | 0 errors, 0 warnings |
-| `npm test` (`vitest run`) | **PASS** (`0`) | 6 test files, 32 tests passed |
-| `npm run build` (`next build`) | **PASS** (`0`) | Production Turbopack build succeeded |
-| `npm run test:e2e` (`playwright test`) | **PASS** (`0`) | 2 E2E suites (Desktop `1440×900` + Mobile `390×844`) passed in `14.8s` |
+| `npm test` (`vitest run`) | **PASS** (`0`) | 6 test files, 33 tests passed |
+| `npm run build` (`next build`) | **PASS** (`0`) | Production Turbopack build succeeded (`/`, `/transactions`, `/history`, `/error-reference`, `/xdr-explorer`, `/settings`) |
+| `npm run test:e2e` (`playwright test`) | **PASS** (`0`) | 2 E2E suites (Desktop `1440×900` + Mobile `390×844`) passed in `16.7s` |
 
 ---
 

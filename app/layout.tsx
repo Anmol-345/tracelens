@@ -20,11 +20,31 @@ const siteUrl =
       ? `https://${process.env.VERCEL_URL}`
       : "http://localhost:3000");
 
+const FAVICON_VERSION = "2";
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "TraceLens — Soroban Transaction Inspector",
   description:
     "Read-only browser-based Soroban transaction inspection and evidence-grounded debugging tool for Stellar Mainnet and Testnet.",
+  icons: {
+    icon: [
+      {
+        url: `/icon.png?v=${FAVICON_VERSION}`,
+        type: "image/png",
+        sizes: "192x192",
+      },
+      { url: `/favicon.ico?v=${FAVICON_VERSION}`, sizes: "any" },
+    ],
+    shortcut: [{ url: `/favicon.ico?v=${FAVICON_VERSION}` }],
+    apple: [
+      {
+        url: `/apple-icon.png?v=${FAVICON_VERSION}`,
+        type: "image/png",
+        sizes: "180x180",
+      },
+    ],
+  },
   openGraph: {
     title: "TraceLens — Soroban Transaction Inspector",
     description:
